@@ -89,8 +89,14 @@ so paths resolve in your talk's directory.
 | `academic` | Indigo and lavender on white |
 | `dark` | Light text and gold accents on slate |
 | `minimal` | Black on white |
-| `vibrant` | Teal and magenta on white |
+| `vibrant` | Metropolis frame with teal title bars and magenta accents |
 | `brand` | Colors derived from a primary color |
+
+`vibrant` uses the original Metropolis appearance: white headings on full-width
+teal bars, vertically centered content, and a slide-count/progress footer.
+Its cover uses a teal divider; section slides use a progress rule. The other
+themes retain the shared thin-rule header. This restoration is unreleased;
+the registered v0.1.0 package still uses the thin-rule header for `vibrant`.
 
 ```typst
 #let deck = setup(theme: "brand", primary: rgb("#aa1e2b"), text-size: 22pt,
@@ -104,13 +110,15 @@ overrides individual tokens afterward. Available tokens are `xlarge`, `large`,
 `normal`, `caption`, and `chrome`. Values must be positive absolute lengths.
 Use `deck.sizes` for custom text and `deck.palette` for custom colors.
 
-Margins and fixed figure dimensions do not scale with the text. The starter
+Fixed figure dimensions do not scale with the text. Metropolis margins in
+`vibrant` follow body size; the other themes use fixed margins. The starter
 fits at 20, 22, and 24 pt in all five themes. The template never shrinks content
 automatically. Recompile and inspect the PDF after changing text, fonts, or
 page dimensions; shorten or split an overfull slide.
 
-The default footer shows only a slide number. Repeated footer text and a
-progress bar are optional via `footer: [...]` and `footer-progress: true`.
+The default footer shows only a slide number in four themes. `vibrant` shows
+current/total slide numbers and a progress bar. Use `footer: [...]` for repeated
+footer text and `footer-progress: true` or `false` to control the progress bar.
 Labels preserve the capitalization you write. See [style tokens](docs/style-tokens.md)
 for page geometry, palette fields, and typography defaults.
 

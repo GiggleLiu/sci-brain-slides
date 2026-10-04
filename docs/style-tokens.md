@@ -5,7 +5,7 @@ layouts, and gadgets. The palette is available as `deck.palette`.
 
 ## Page geometry
 
-The default page is 16:9 with 48 pt side margins. The footer shows only a slide
+The academic, dark, minimal, and brand pages are 16:9 with 48 pt side margins. The footer shows only a slide
 number. Repeated footer text and the progress bar are optional. Body content begins 100 pt
 from the top and ends 46 pt above the bottom. Header rules, body content, and
 footers share the same left and right edges. A two-line header fits above the
@@ -17,6 +17,16 @@ uses the same 48 pt alignment as body pages. Focus slides use 64 pt margins.
 The theme accepts Touying `config-page` overrides. Layouts follow their available
 width, but the default gallery is designed for 16:9. Recheck the PDF after
 changing the aspect ratio or margins.
+
+The unreleased `vibrant` theme restores the original Metropolis frame. At
+20 pt body size, margins are 60 pt top, 30 pt bottom, and 40 pt on each side;
+these margins scale with body size. White headings sit on a full-width teal
+bar. Content is vertically centered. The footer shows current/total slide
+numbers and a progress bar, which can be disabled with `footer-progress: false`.
+The cover has a teal divider, sections have a progress rule, and focus slides
+use centered white text on a muted teal background. Cover, heading, body, and
+footer text use the package's size tokens; section headings use Metropolis's
+1.5 em size. Registered v0.1.0 predates this restoration.
 
 ## Typography
 
@@ -46,7 +56,8 @@ compound the scale. Add `sizes: (caption: 16pt, chrome: 12pt)` to override selec
 tokens after scaling. `deck.sizes` contains the resolved values; use it for custom
 text and pass it to `pin-gadgets` through its `sizes` argument.
 
-Margins and explicit component heights stay fixed. The six-slide starter fits at
+Explicit component heights stay fixed; `vibrant` margins follow body size.
+The six-slide starter fits at
 20, 22, and 24 pt. Recompile and visually review any other content after
 changing its text size. Check both extra pages and content that crosses
 a card or figure boundary; page-count checks cannot catch every collision.
@@ -94,5 +105,5 @@ is `#2f2f7f`. Use an opaque primary color.
 
 Add a palette in `src/palettes/` and a wrapper around `src/themes/base.typ` in
 `src/themes/`. Register both in `src/lib.typ`. Add a gallery sample and include
-the theme in `tests/check.py`. All themes use the shared page geometry; keep
-layout fixes there so they apply to every theme.
+the theme in `tests/check.py`. Four themes use the shared page geometry in
+`base.typ`; `vibrant` uses `metropolis.typ`. Check both frames after layout changes.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Restore the original Metropolis frame for `vibrant`: teal title bars,
+  vertically centered content, progress footer, and matching cover, section,
+  and focus slides. The other four themes retain their existing appearance.
+- Check vibrant heading contrast, typography overrides, reveals, and cover dates.
+
 ## 0.1.0
 
 Initial standalone release, extracted from sci-brain's `write-slides` library.

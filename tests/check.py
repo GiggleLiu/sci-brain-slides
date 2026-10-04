@@ -91,6 +91,19 @@ def main():
         }
         print("PASS configurable typography; six-page starter fits at 20, 22, and 24pt")
 
+        vibrant = deck / "vibrant.typ"
+        shutil.copy2(ROOT / "tests/vibrant.typ", vibrant)
+        vibrant_pdf = output / "vibrant-regression.pdf"
+        run("compile", vibrant, vibrant_pdf)
+        assert pdf_pages(vibrant_pdf) == 6, "vibrant cover, section, reveals, or focus spilled"
+        observed = json.loads(run("query", vibrant, "metadata", "--field", "value"))
+        values = [value for value in observed if isinstance(value, str)]
+        assert values.count("Teal title bar") == 2, values
+        assert values.count("Body at 24 pt") == 2, values
+        assert "Override date" in values and "2030-01-02" in values, values
+        assert "ORIGINAL" not in values, values
+        print("PASS vibrant: white headings, configured sizes, covers, section, reveals, focus")
+
         (deck / "user-figure.svg").write_text(
             '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100">'
             '<rect width="160" height="100" fill="#7c5fdc"/>'

@@ -52,6 +52,27 @@
 
 // Cover metadata uses the same palette as the content slides.
 #let title-slide(config: (:), extra: none, ..args) = touying-slide-wrapper(self => {
+  if self.store.at("frame", default: none) == "metropolis" {
+    self.info = self.info + args.named()
+    let pal = self.store.palette
+    let sizes = self.store.sizes
+    let info = self.info
+    return touying-slide(self: self, config: utils.merge-dicts(
+      config-common(freeze-slide-counter: true),
+      config-page(header: none, footer: none, fill: pal.paper, margin: 40pt), config), {
+      set align(left + horizon)
+      let parts = (text(size: sizes.xlarge, fill: pal.text, info.title),)
+      if info.subtitle != none { parts += (8pt, text(size: sizes.large, info.subtitle)) }
+      parts += (12pt, line(length: 100%, stroke: 1pt + pal.primary), 12pt)
+      if info.author != none { parts += (text(size: sizes.normal, info.author), 8pt) }
+      if info.date != none { parts += (text(size: sizes.caption, utils.display-info-date(self)), 8pt) }
+      if info.institution != none { parts += (text(size: sizes.caption, info.institution), 8pt) }
+      if info.contact != none { parts += (text(size: sizes.caption, info.contact), 8pt) }
+      if extra != none { parts += (extra,) }
+      block(width: 100%, inset: (x: 40pt), stack(dir: ttb, spacing: 0pt, ..parts))
+      if info.logo != none { place(top + right, utils.call-or-display(self, info.logo)) }
+    })
+  }
   let pal = self.store.palette
   let sizes = self.store.sizes
   let info = self.info + args.named()
@@ -81,6 +102,14 @@
 })
 
 #let focus-slide(body) = touying-slide-wrapper(self => {
+  if self.store.at("frame", default: none) == "metropolis" {
+    return touying-slide(self: self,
+      config: utils.merge-dicts(config-common(freeze-slide-counter: true),
+        config-page(fill: self.store.palette.text_soft, margin: 2em,
+          header: none, footer: none)),
+      align(center + horizon, text(size: self.store.sizes.xlarge,
+        fill: self.store.palette.paper, body)))
+  }
   let pal = self.store.palette
   let sizes = self.store.sizes
   touying-slide(self: self, config: config-page(
