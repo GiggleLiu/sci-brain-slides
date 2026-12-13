@@ -12,10 +12,10 @@
 //   )
 
 #import "scale.typ": sizes as default-sizes
-#import "gadgets_prose.typ": _tint, _valid_len
+#import "gadgets_prose.typ": tint-paper, valid-len
 
 #let make(pal, sizes: default-sizes) = {
-  let tint = _tint.with(pal)
+  let tint = tint-paper.with(pal)
 
   let msg-fn = (avatar, body, name: none, me: false) => {
     assert(type(avatar) == content or type(avatar) == function,
@@ -41,9 +41,9 @@
         message: "chat items must be created with msg or chat_sys")
     }
     let fsz = if size == auto { if compact { sizes.caption } else { sizes.normal } } else { size }
-    assert(_valid_len(fsz), message: "chat size must be a positive absolute length")
+    assert(valid-len(fsz), message: "chat size must be a positive absolute length")
     let av-sz = if avatar-size == auto { if compact { 24pt } else { 30pt } } else { avatar-size }
-    assert(_valid_len(av-sz), message: "chat avatar-size must be a positive absolute length")
+    assert(valid-len(av-sz), message: "chat avatar-size must be a positive absolute length")
 
     let bg = tint(pal.ink, 5%)
     let me-fill = tint(pal.primary, 16%)

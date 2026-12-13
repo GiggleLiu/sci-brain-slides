@@ -102,7 +102,7 @@ Its cover uses a teal divider; section slides use a progress rule. The other
 themes retain the shared thin-rule header. Version 0.2.0 restores this
 Metropolis frame; v0.1.0 used the thin-rule header for `vibrant`.
 
-```typst
+```typst no-run
 #let deck = setup(theme: "brand", primary: rgb("#aa1e2b"), font: fonts.macos,
   text-size: 22pt, sizes: (xlarge: 36pt, caption: 16pt, chrome: 12pt))
 #show: deck.theme.with(lang: "en",

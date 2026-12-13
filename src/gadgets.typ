@@ -20,16 +20,16 @@
 #import "scale.typ": sizes as default-sizes
 #import "@preview/touying:0.7.4": utils
 #import "palettes/brand.typ": on-color
-#import "gadgets_prose.typ": _tint, _ink_tint, _valid_len, make as make-prose
+#import "gadgets_prose.typ": tint-paper, tint-ink, valid-len, make as make-prose
 
 // Running pacing counter, shared across all gadget dicts in this document.
-#let _clock = state("sci-brain-slides-clock", (slide: none, minutes: 0))
-#let _color_type = color
+#let clock-state = state("sci-brain-slides-clock", (slide: none, minutes: 0))
+#let color-type = color
 
 // Theory-box factory shared by theorem / definition / lemma / example / proof_box.
-#let _thm(label, border, pal, sizes) = (title: none, body) => block(
+#let make-thm(label, border, pal, sizes) = (title: none, body) => block(
   width: 100%, radius: 3pt, inset: (x: 12pt, y: 9pt),
-  stroke: (left: 3pt + border), fill: _tint(pal, border, 10%),
+  stroke: (left: 3pt + border), fill: tint-paper(pal, border, 10%),
 )[
   #text(sizes.normal, weight: "bold", fill: pal.ink)[#label#if title != none [ · #title]]
   #v(3pt)
@@ -37,8 +37,8 @@
 ]
 
 #let make(pal, sizes: default-sizes) = {
-  let tint = _tint.with(pal)
-  let ink-tint = _ink_tint.with(pal)
+  let tint = tint-paper.with(pal)
+  let ink-tint = tint-ink.with(pal)
   let mono = "DejaVu Sans Mono"
   let on-primary = pal.at("on_primary", default: rgb("#ffffff"))
 
@@ -60,8 +60,8 @@
     )[#text(sizes.large, style: "italic", fill: pal.ink)[#body]],
 
     "callout": (label, body, kind: "info", color: none, compact: false, size: sizes.normal, height: auto) => {
-      assert(color == none or type(color) == _color_type, message: "callout color must be a color or none")
-      assert(_valid_len(size), message: "callout size must be a positive absolute length")
+      assert(color == none or type(color) == color-type, message: "callout color must be a color or none")
+      assert(valid-len(size), message: "callout size must be a positive absolute length")
       let c = if color != none { color } else { kind-color.at(kind, default: pal.accent) }
       // Pass `height` when sibling callouts in a grid must bottom-align .
       // a bare box(height:) around the callout can't stretch its fill.
@@ -169,11 +169,11 @@
     },
 
     // ── Theory boxes (hand-rolled, no extra packages) ─────────
-    "theorem": _thm("Theorem", pal.primary, pal, sizes),
-    "definition": _thm("Definition", pal.accent, pal, sizes),
-    "lemma": _thm("Lemma", pal.secondary, pal, sizes),
-    "example": _thm("Example", pal.text_soft, pal, sizes),
-    "proof_box": _thm("Proof", pal.success, pal, sizes),
+    "theorem": make-thm("Theorem", pal.primary, pal, sizes),
+    "definition": make-thm("Definition", pal.accent, pal, sizes),
+    "lemma": make-thm("Lemma", pal.secondary, pal, sizes),
+    "example": make-thm("Example", pal.text_soft, pal, sizes),
+    "proof_box": make-thm("Proof", pal.success, pal, sizes),
 
     // ── Badges ────────────────────────────────────────────────
     // Badges inherit the surrounding text size . no shrunken chip type.
@@ -290,12 +290,12 @@
       assert((type(minutes) == int or type(minutes) == float) and minutes >= 0,
         message: "pacing minutes must be a nonnegative number")
       let slide = utils.slide-counter.get().first()
-      _clock.update(previous => if previous.slide == slide { previous } else {
+      clock-state.update(previous => if previous.slide == slide { previous } else {
         (slide: slide, minutes: previous.minutes + minutes)
       })
       context {
         place(top + right,
-          text(sizes.chrome, fill: pal.text_soft, str(_clock.get().minutes) + " min"))
+          text(sizes.chrome, fill: pal.text_soft, str(clock-state.get().minutes) + " min"))
       }
     },
 

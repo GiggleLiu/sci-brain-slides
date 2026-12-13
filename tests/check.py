@@ -94,12 +94,16 @@ def main():
         deck = tmp / "fresh-deck"
         run("init", spec, deck)
         entry = deck / manifest["template"]["entrypoint"]
-        # Compile the README's complete example with the same installed package.
-        example = re.search(r"```typst\n(.*?)\n```", (ROOT / "README.md").read_text(), re.S)
-        assert example is not None, "README must include a complete Typst example"
-        readme = deck / "readme.typ"
-        readme.write_text(example.group(1))
-        run("compile", readme, output / "readme.pdf")
+        # Compile every runnable Typst example in README.md (skipping `no-run` / `ignore` blocks).
+        examples = [
+            body for info, body in re.findall(r"```(typ(?:st)?[^\n]*)\n(.*?)\n```", (ROOT / "README.md").read_text(), re.S)
+            if "no-run" not in info and "ignore" not in info
+        ]
+        assert examples, "README must include at least one runnable Typst example"
+        for idx, code in enumerate(examples):
+            readme = deck / f"readme-{idx}.typ"
+            readme.write_text(code)
+            run("compile", readme, output / ("readme.pdf" if idx == 0 else f"readme-{idx}.pdf"))
         gallery = deck / "gallery.typ"
         gallery.write_text((ROOT / "gallery.typ").read_text())
         for theme in THEMES:

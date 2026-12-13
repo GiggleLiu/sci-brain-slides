@@ -15,3 +15,6 @@ exclude = ["/previews/", "/tests/", "/.github/", "/.gitignore", "/.gitattributes
 path = "template"
 entrypoint = "main.typ"
 thumbnail = "thumbnail.png"
+
+[tool.package-check.lints]
+"src/kebab-case" = { allow.matches = ["[a-z]+_[a-z]+"] }

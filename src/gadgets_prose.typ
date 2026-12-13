@@ -8,20 +8,20 @@
 #import "scale.typ": sizes as default-sizes
 #import "palettes/brand.typ": on-color
 
-#let _color_type = color
+#let color-type = color
 
 // Soft fill: mix `k` of colour `c` into the palette's paper (light + dark safe).
-#let _tint(pal, c, k) = color.mix((c, k), (pal.paper, 100% - k))
+#let tint-paper(pal, c, k) = color.mix((c, k), (pal.paper, 100% - k))
 
 // Foreground tint: mix `k` of colour `c` into the palette's ink.
-#let _ink_tint(pal, c, k) = color.mix((c, k), (pal.ink, 100% - k))
+#let tint-ink(pal, c, k) = color.mix((c, k), (pal.ink, 100% - k))
 
 // Positive absolute length check (rejects relative `em` lengths so nested scales never compound).
-#let _valid_len(x) = type(x) == length and x.em == 0 and x > 0pt
+#let valid-len(x) = type(x) == length and x.em == 0 and x > 0pt
 
 #let make(pal, sizes: default-sizes) = {
-  let tint = _tint.with(pal)
-  let ink-tint = _ink_tint.with(pal)
+  let tint = tint-paper.with(pal)
+  let ink-tint = tint-ink.with(pal)
   let mono = "DejaVu Sans Mono"
 
   let rlink-fn = (url, body) => {
@@ -54,7 +54,7 @@
         message: "compare_table columns must match the number of table columns")
       assert(highlight-col == none or (type(highlight-col) == int and highlight-col >= 0 and highlight-col < ncols),
         message: "compare_table highlight-col must be a valid zero-based column index")
-      assert(_valid_len(size), message: "compare_table size must be a positive absolute length")
+      assert(valid-len(size), message: "compare_table size must be a positive absolute length")
       let cols = if columns == auto { (1fr,) * ncols } else { columns }
       set par(leading: 0.48em)
       table(
@@ -92,7 +92,7 @@
     // ── Collaborator attribution ──────────────────────────────
     "avatar": (src, name, sub: none, size: 40pt) => {
       assert(type(src) == content, message: "avatar expects content; pass image(\"photo.png\") from your deck")
-      assert(_valid_len(size), message: "avatar size must be a positive absolute length")
+      assert(valid-len(size), message: "avatar size must be a positive absolute length")
       align(center, stack(
         dir: ttb, spacing: 3.5pt,
         box(width: size, height: size, radius: 50%, clip: true,
@@ -109,7 +109,7 @@
       )
       assert(valid-src,
         message: "avatar_chip expects content or a nonempty array of content; pass image(\"photo.png\") from your deck")
-      assert(_valid_len(size), message: "avatar_chip size must be a positive absolute length")
+      assert(valid-len(size), message: "avatar_chip size must be a positive absolute length")
       let imgs = if type(src) == array { src } else { (src,) }
       box(
         inset: (x: 8pt, y: 4.5pt),
@@ -148,7 +148,7 @@
     "hl": (body) => text(fill: pal.accent_deep, weight: "bold")[#body],
 
     "say": (body, size: sizes.normal) => {
-      assert(_valid_len(size), message: "say size must be a positive absolute length")
+      assert(valid-len(size), message: "say size must be a positive absolute length")
       block(width: 100%, above: 8pt, text(size: size, fill: pal.ink)[#body])
     },
 
@@ -158,7 +158,7 @@
 
     // ── Pure-Typst stacked bars & height fitting ──────────────
     "stacked_bar": (title, ..segments, height: 14pt) => {
-      assert(_valid_len(height), message: "stacked_bar height must be a positive absolute length")
+      assert(valid-len(height), message: "stacked_bar height must be a positive absolute length")
       let pos = segments.pos()
       let segs = if pos.len() == 1 and type(pos.first()) == array { pos.first() } else { pos }
       assert(segs.len() > 0, message: "stacked_bar requires at least one segment")
@@ -169,7 +169,7 @@
         assert((type(s.pct) == int or type(s.pct) == float) and s.pct > 0,
           message: "stacked_bar segment pct must be a positive number")
         if "color" in s {
-          assert(type(s.color) == _color_type, message: "stacked_bar segment color must be a color")
+          assert(type(s.color) == color-type, message: "stacked_bar segment color must be a color")
         }
       }
       let resolved = segs.enumerate().map(((i, s)) => {
@@ -198,7 +198,7 @@
     },
 
     "fit_height": (target, body) => {
-      assert(_valid_len(target), message: "fit_height target must be a positive absolute length")
+      assert(valid-len(target), message: "fit_height target must be a positive absolute length")
       context {
         let m = measure(body)
         if m.height > 0pt { scale(target / m.height * 100%, reflow: true, body) } else { body }
