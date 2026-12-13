@@ -134,10 +134,10 @@
     // ── Semantic inline links ─────────────────────────────────
     "term": (url, body) => {
       assert(type(url) == str and url.len() > 0, message: "term url must be a nonempty string")
-      link(url, box(
-        baseline: 0pt,
-        stroke: (bottom: (paint: tint(pal.primary, 65%), thickness: 0.8pt, dash: "densely-dotted")),
-        outset: (bottom: 1.3pt),
+      link(url, underline(
+        stroke: (paint: tint(pal.primary, 65%), thickness: 0.8pt, dash: "densely-dotted"),
+        offset: 1.8pt,
+        evade: false,
         text(fill: ink-tint(pal.primary, 65%), weight: "bold")[#body],
       ))
     },

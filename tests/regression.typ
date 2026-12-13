@@ -11,9 +11,13 @@
 #assert(setup(theme: "dark").palette.paper == rgb("#1b2138"))
 
 // Observe rendered values without depending on the component's internal state.
-#show text: it => {
+#show text: it => context {
   if it.text in ("ORIGINAL", "Override date", "2030-01-02") or it.text.ends-with(" min") {
     metadata(it.text)
+  }
+  if it.text == "AI-DARK-AV" {
+    assert(text.fill == palettes.dark.ink, message: "chat text avatar must use palette ink")
+    assert(text.size == deck.sizes.chrome, message: "chat text avatar must use sizes.chrome")
   }
   it
 }
@@ -92,6 +96,11 @@ The cumulative time is five minutes.
 )
 #v(10pt)
 Check #term("https://example.org/concept", [Mechanism design]) in #rlink("https://arxiv.org/abs/2507.09089", [Becker et al.])
+#context {
+  let plain-h = measure(block(width: 270pt)[Wrap check: #text(weight: "bold")[quantum gauge theory] here.]).height
+  let term-h = measure(block(width: 270pt)[Wrap check: #term("https://example.org", [quantum gauge theory]) here.]).height
+  assert(term-h - plain-h < 4pt, message: "term must wrap inline across lines instead of forcing a box break")
+}
 #v(6pt)
 #block(fill: palettes.dark.paper, inset: 8pt, radius: 4pt)[
   #(dg.term)("https://example.org/dark", [Dark concept]) · #(dg.rlink)("https://example.org/ref", [Dark ref])
@@ -133,5 +142,5 @@ Check #term("https://example.org/concept", [Mechanism design]) in #rlink("https:
     msg((size: 20pt) => rect(width: size, height: size, fill: pal.primary), name: [Agent])[Reply text],
   ),
   block(fill: palettes.dark.paper, inset: 8pt, radius: 5pt,
-    (dchat.chat)(compact: true, (dchat.chat_sys)[Audit], (dchat.msg)([AI], [Verified]))),
+    (dchat.chat)(compact: true, (dchat.chat_sys)[Audit], (dchat.msg)([AI-DARK-AV], [Verified]))),
 )

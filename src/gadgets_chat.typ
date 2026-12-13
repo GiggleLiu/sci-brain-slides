@@ -71,12 +71,15 @@
           let av-box = box(
             width: av-sz, height: av-sz, radius: 4pt,
             fill: pal.paper_bg, stroke: 0.6pt + pal.hairline, clip: true,
-            align(center + horizon, if type(m.avatar) == function {
-              (m.avatar)(size: av-sz * 0.86)
-            } else {
-              set image(width: av-sz, height: av-sz, fit: "cover")
-              m.avatar
-            }),
+            {
+              set text(fill: pal.ink, size: sizes.chrome, weight: "bold")
+              align(center + horizon, if type(m.avatar) == function {
+                (m.avatar)(size: av-sz * 0.86)
+              } else {
+                set image(width: av-sz, height: av-sz, fit: "cover")
+                m.avatar
+              })
+            },
           )
           let bfill = if m.me { me-fill } else { them-fill }
           let bstroke = if m.me { me-stroke } else { them-stroke }
