@@ -2,6 +2,7 @@
 
 #let deck = setup(
   theme: sys.inputs.at("theme", default: "academic"),
+  font: sys.inputs.at("font", default: "DejaVu Sans"),
   text-size: float(sys.inputs.at("text-size", default: "20")) * 1pt,
 )
 #let sizes = deck.sizes

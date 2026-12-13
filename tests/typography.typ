@@ -1,7 +1,12 @@
 #import "@preview/sci-brain-slides:0.1.0": *
 
-#let deck = setup(text-size: 24pt,
+#let deck = setup(font: "DejaVu Sans Mono", text-size: 24pt,
   sizes: (xlarge: 36pt, large: 28pt, caption: 18pt, chrome: 12pt))
+#assert(deck.font == "DejaVu Sans Mono")
+#assert(setup().font == "DejaVu Sans")
+#assert(fonts.linux == "DejaVu Sans")
+#assert(fonts.macos == "Avenir Next")
+#assert(fonts.cjk_macos == ("Avenir Next", "Hiragino Sans GB"))
 #assert(deck.sizes.normal == 24pt)
 #assert(setup().sizes == sizes)
 #assert(calc.abs(setup(text-size: 22pt).sizes.caption.pt() - 15.4) < 0.000001)
@@ -13,6 +18,9 @@
   Emphasis: 28pt, Kicker: 18pt, Punch: 36pt, Focus: 36pt, Footer: 12pt,
 )
 #show text: it => context {
+  if it.text == "Body" {
+    assert(lower(text.font) == "dejavu sans mono", message: "setup(font:) must set body font")
+  }
   if it.text in expected {
     assert(text.size == expected.at(it.text), message: "wrong size for " + it.text)
     metadata(it.text)

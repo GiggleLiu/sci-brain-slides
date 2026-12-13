@@ -28,13 +28,16 @@
   brand: _pal-brand.palette,
 )
 
-// Fonts per theme (sans/serif/mono stacks).
+// Fonts per theme (sans/serif/mono stacks) plus platform sans-serif presets.
 #let fonts = (
   academic: _pal-academic.fonts,
   dark: _pal-dark.fonts,
   minimal: _pal-minimal.fonts,
   vibrant: _pal-vibrant.fonts,
   brand: _pal-brand.fonts,
+  linux: "DejaVu Sans",
+  macos: "Avenir Next",
+  cjk_macos: ("Avenir Next", "Hiragino Sans GB"),
 )
 
 // Themes: touying show-rules. `themes.<name>.with(config-info(...))`.

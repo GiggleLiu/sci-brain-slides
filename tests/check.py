@@ -2,10 +2,12 @@
 """Compile the installed template, gallery, and regression cases. No test dependencies."""
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 
@@ -18,15 +20,51 @@ def pdf_pages(path):
     return len(re.findall(rb"/Type\s*/Page\b", path.read_bytes()))
 
 
+def resolve_font_args(typst_bin, explicit_path):
+    """Return --font-path args when DejaVu Sans is absent from system fonts."""
+    if explicit_path is not None:
+        resolved = explicit_path.resolve()
+        assert resolved.is_dir(), f"--font-path is not a directory: {resolved}"
+        return ["--font-path", str(resolved)]
+    listed = subprocess.run([typst_bin, "fonts"], capture_output=True, text=True, check=True)
+    if "DejaVu Sans" in listed.stdout.splitlines():
+        return []
+    candidates = []
+    try:
+        import matplotlib  # type: ignore
+        candidates.append(Path(matplotlib.__file__).resolve().parent / "mpl-data/fonts/ttf")
+    except Exception:
+        pass
+    for root in (Path(sys.prefix), Path.home() / "anaconda3", Path.home() / "miniconda3",
+                 Path("/opt/homebrew"), Path("/usr/local")):
+        if root.exists():
+            for match in root.glob("lib/python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf"):
+                candidates.append(match.parent)
+            for match in root.glob("envs/*/lib/python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf"):
+                candidates.append(match.parent)
+    for folder in candidates:
+        if (folder / "DejaVuSans.ttf").is_file():
+            print(f"Note: using local DejaVu Sans from {folder}")
+            return ["--font-path", str(folder)]
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        raise RuntimeError(
+            "DejaVu Sans is not installed; run `brew install --cask font-dejavu` or pass `--font-path <dir>`."
+        )
+    return []
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--typst", default="typst", help="Typst compiler executable")
     parser.add_argument("--output", type=Path, default=ROOT / "previews")
+    parser.add_argument("--font-path", type=Path, default=None, help="Extra font directory for Typst")
     args = parser.parse_args()
+    font_args = resolve_font_args(args.typst, args.font_path)
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     manifest = tomllib.loads((ROOT / "typst.toml").read_text())
     package = manifest["package"]
+    assert "/docs/superpowers/" in package.get("exclude", []), "typst.toml must exclude /docs/superpowers/"
     spec = f'@preview/{package["name"]}:{package["version"]}'
 
     with tempfile.TemporaryDirectory(prefix="sci-brain-slides-") as tmp:
@@ -40,8 +78,9 @@ def main():
             shutil.copy2(ROOT / name, install / name)
 
         def run(*command, error=None):
+            extra = font_args if command and command[0] in ("compile", "query", "fonts") else []
             result = subprocess.run(
-                [args.typst, *map(str, command), "--package-path", str(packages)],
+                [args.typst, *map(str, command), *extra, "--package-path", str(packages)],
                 capture_output=True, text=True,
             )
             if error is not None:
@@ -120,8 +159,20 @@ def main():
         assert values == ["Override date", "2 min", "2 min", "5 min", "2030-01-02"], values
         test = deck / "errors.typ"
         preamble = f'#import "{spec}": *\n'
+        run("compile", "--input", "font=DejaVu Sans Mono", entry, tmp / "starter-mono.pdf")
+        font_override = deck / "font-override.typ"
+        font_override.write_text(
+            preamble
+            + '#let d = setup(font: "DejaVu Sans Mono")\n'
+            + '#show text: it => context { if it.text == "Check" { assert(lower(text.font) == "dejavu sans") }; it }\n'
+            + '#show: d.theme.with(font: "DejaVu Sans")\n== Slide\nCheck\n'
+        )
+        run("compile", font_override, tmp / "font-override.pdf")
         for code, message in (
             ('#let d = setup(theme: "missing")', "theme must be"),
+            ('#let d = setup(font: "")', "font must be"),
+            ('#let d = setup(font: ())', "font must be"),
+            ('#let d = setup(font: ("DejaVu Sans", ""))', "font must be"),
             ('#let (conclusion_grid,) = gadgets(palettes.academic)\n#conclusion_grid(highlight: 0)', "conclusion_grid highlight must be"),
             ('#let d = setup(text-size: 0pt)', "text-size must be"),
             ('#let d = setup(text-size: 1em)', "text-size must be"),
