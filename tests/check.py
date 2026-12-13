@@ -107,7 +107,7 @@ def main():
             gallery_pdf = output / f"gallery-{theme}.pdf"
             run("compile", "--input", f"theme={theme}", entry, starter_pdf)
             run("compile", "--input", f"theme={theme}", gallery, gallery_pdf)
-            for source, pdf, expected in ((entry, starter_pdf, 6), (gallery, gallery_pdf, 44)):
+            for source, pdf, expected in ((entry, starter_pdf, 6), (gallery, gallery_pdf, 50)):
                 count = pdf_pages(pdf)
                 assert count == expected, f"{theme} {source.name}: expected {expected} pages, got {count}"
             print(f"PASS {theme}: initialized starter + full gallery")

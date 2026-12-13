@@ -9,8 +9,10 @@
 #let pal = deck.palette
 #let (rail_pull, callout, codebox, quote_pull, figbox, portrait, clip_image,
       stat, stat_row, spec_list, theorem, definition, lemma, example, proof_box,
-      badge, tag, time_badge, data_table, conclusion_grid, key_links, toc,
-      pacing, kicker, progress_dots) = deck.gadgets
+      badge, tag, time_badge, data_table, compare_table, avatar, avatar_chip,
+      term, rlink, hl, say, cite_note, stacked_bar, fit_height, qr_card,
+      conclusion_grid, key_links, toc, pacing, kicker, progress_dots) = deck.gadgets
+#let (chat, msg, chat_sys) = chat-gadgets(pal, sizes: sizes)
 #let (spread, twocol, threecol, hero, band, cards, card, punch, centered_figure) = deck.layouts
 
 #show: deck.theme.with(
@@ -117,6 +119,21 @@
   callout([Takeaway], [Make one claim easy to find.], kind: "accent", height: 112pt),
 )
 
+== Compact cards and takeaways / stack related claims
+#twocol(
+  callout([Measurement model], [
+    - Repeated observations share the mean $mu$.
+    - Random fluctuations cancel as $1 / sqrt(N)$.
+  ], kind: "primary", compact: true),
+  callout([Calibration check], [
+    - Inspect residuals for slow drift first.
+    - Hold out a blind batch for validation.
+  ], kind: "secondary", compact: true),
+)
+#v(10pt)
+#say[Averaging reduces uncertainty only when #hl[errors stay independent across runs].]
+#cite_note[Analytical model for uncorrelated observations with finite variance.]
+
 == Code / show only the relevant lines
 #codebox[#raw(lang: "typst", "#let deck = setup(theme: \"dark\")\n#show: deck.theme.with(\n  config-info(title: [My research talk]),\n)")]
 #v(20pt)
@@ -151,6 +168,22 @@
 #v(18pt)
 #text(sizes.caption, fill: pal.text_soft)[Analytical values for independent samples with variance $sigma^2$.]
 
+== Comparison table and breakdown / prose beside proportions
+#compare_table(
+  ([Noise regime], [Estimator behavior], [Verification gate]),
+  ([Independent], [Standard error falls as $sigma / sqrt(N)$], [Block-averaged scaling slope]),
+  ([Slow drift], [Bias plateaus above the $1 / sqrt(N)$ floor], [Two-window Allan variance check]),
+  columns: (1.05fr, 1.55fr, 1.3fr),
+  highlight-col: 2,
+  size: 17pt,
+)
+#v(12pt)
+#stacked_bar([Variance budget across 100 calibration runs],
+  (label: [Shot noise], pct: 64),
+  (label: [Thermal drift], pct: 24),
+  (label: [Readout], pct: 12),
+)
+
 = Theory
 
 == Definition and theorem / separate their jobs
@@ -183,6 +216,21 @@
 #key_links(("Code", [#link("https://github.com/GiggleLiu")[github.com/GiggleLiu]]),
   ("Docs", [See the package README and layout guide.]))
 
+#let qr-art(sz-pt) = box(width: sz-pt, height: sz-pt,
+  grid(columns: (1fr,) * 5, rows: (1fr,) * 5, gutter: 1.5pt,
+    ..(1,1,1,0,1, 1,0,1,1,0, 1,1,1,0,1, 0,1,0,1,1, 1,0,1,1,1).map(b =>
+      rect(width: 100%, height: 100%, fill: if b == 1 { black } else { white }))))
+
+== Semantic links and QR cards / interactive handouts
+#spread(
+  callout([Distinguish concepts from external sources], [
+    Define #term("https://en.wikipedia.org/wiki/Standard_error", [standard error]) inline with a dotted rule, and cite external material such as the #rlink("https://github.com/GiggleLiu/sci-brain-slides", [package repository]) with an offset underline.
+  ], kind: "primary", compact: true),
+  qr_card(qr-art(64pt), [Companion code and docs],
+    url: "https://github.com/GiggleLiu/sci-brain-slides"),
+  ratio: (1.35fr, 1fr),
+)
+
 #let portrait-art(c) = rect(width: 64pt, height: 64pt,
   fill: c, radius: 3pt, stroke: none)[#align(center + horizon, text(white, [AB]))]
 
@@ -194,6 +242,22 @@
 )
 #v(26pt)
 #text(sizes.caption, fill: pal.text_soft)[Pass an image element from your project. The package never resolves your image paths.]
+
+#let avatar-art(c, label) = box(width: 100%, height: 100%, fill: c,
+  align(center + horizon, text(sizes.chrome, weight: "bold", fill: white, label)))
+
+== Avatars and chips / compact contributor credit
+#band(
+  avatar(avatar-art(pal.primary, [AR]), [A. Researcher], sub: [Experiment]),
+  avatar(avatar-art(pal.accent_deep, [BC]), [B. Collaborator], sub: [Theory]),
+  avatar(avatar-art(pal.secondary, [CI]), [C. Investigator], sub: [Analysis]),
+)
+#v(18pt)
+#align(center, stack(dir: ltr, spacing: 14pt,
+  avatar_chip(avatar-art(pal.primary, [AR]), [A. Researcher], sub: [Lead author]),
+  avatar_chip((avatar-art(pal.accent_deep, [BC]), avatar-art(pal.secondary, [CI])),
+    [B. Collaborator & C. Investigator], sub: [Joint calibration]),
+))
 
 == Cropping / trim the original visual
 #centered_figure(
@@ -250,6 +314,21 @@ Then the evidence.
   edge("model.east", "check.west", mark: (end: "straight"))
 }), caption: [Arrows stop at the box borders.])
 
+== Fit height / scale fixed diagrams cleanly
+#centered_figure(
+  fit_height(155pt, canvas(length: 1.3cm, {
+    flowbox((0, 2.2), "raw", [Raw traces])
+    flowbox((-2.8, 0), "a", [Window A])
+    flowbox((2.8, 0), "b", [Window B])
+    flowbox((0, -2.2), "gate", [Allan variance check])
+    edge("raw.south", "a.north", mark: (end: "straight"))
+    edge("raw.south", "b.north", mark: (end: "straight"))
+    edge("a.south", "gate.north", mark: (end: "straight"))
+    edge("b.south", "gate.north", mark: (end: "straight"))
+  })),
+  caption: [A tall multi-stage diagram scaled with layout reflow to fit a 155 pt vertical slot.],
+)
+
 = Annotations
 
 #let (pin, highlight, note) = pin-gadgets(pal, sizes: sizes)
@@ -261,6 +340,14 @@ The estimate assumes #pin(1)independent samples#pin(2).
 #note(2, dx: 0pt, dy: 65pt)[Check this assumption.]
 
 = Closing
+
+== Dialogue / structured transcripts
+#chat(
+  compact: true,
+  chat_sys[Calibration review · Run 16],
+  msg(avatar-art(pal.primary, [Q]), name: [Question], me: true)[Why did standard error stop falling after sixteen samples?],
+  msg(avatar-art(pal.accent_deep, [A]), name: [Diagnosis])[Slow thermal drift dominates above sixteen runs; stabilize the reference before averaging further.],
+)
 
 == Conclusion / a result and a next step
 #conclusion_grid(

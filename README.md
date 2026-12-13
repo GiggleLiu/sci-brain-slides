@@ -13,8 +13,9 @@ tables, and conclusions. Extracted from the
 ## Get started
 
 Install Typst 0.14.0 or newer and [DejaVu Sans](https://dejavu-fonts.github.io/).
-On Debian or Ubuntu, the font is in `fonts-dejavu-core`. Math and monospace fonts
-are bundled with Typst.
+On Debian or Ubuntu, install `fonts-dejavu-core`; on macOS, run
+`brew install --cask font-dejavu` or pass an installed system sans font such as
+`--input font="Avenir Next"`. Math and monospace fonts are bundled with Typst.
 
 ```sh
 typst init @preview/sci-brain-slides:0.1.0 my-talk
@@ -77,8 +78,11 @@ The starter uses `twocol`, `hero`, `spread`, and `cards`, then closes with a
 focus slide. The [gallery](docs/gallery.pdf) demonstrates every layout and
 component; the layout examples begin on page 10.
 
-Figure frames, callouts, statistics, tables, theorem and proof boxes, and
-conclusion components are documented in the [layout guide](docs/layout-patterns.md).
+Figure frames, compact domain callouts, prose comparison tables, semantic links,
+co-author avatars and chips, slide-bottom takeaways, pure-Typst stacked bars,
+QR link cards, statistics, theorem and proof boxes, conclusion components, and
+optional dialogue bubbles via `chat-gadgets` are documented in the
+[layout guide](docs/layout-patterns.md).
 Pass ready-made image content, such as `image("figure.svg")`, to image helpers
 so paths resolve in your talk's directory.
 
@@ -99,13 +103,15 @@ themes retain the shared thin-rule header. This restoration is unreleased;
 the registered v0.1.0 package still uses the thin-rule header for `vibrant`.
 
 ```typst
-#let deck = setup(theme: "brand", primary: rgb("#aa1e2b"), text-size: 22pt,
-  sizes: (xlarge: 36pt, caption: 16pt, chrome: 12pt))
-#show: deck.theme.with(font: "DejaVu Sans", lang: "en",
+#let deck = setup(theme: "brand", primary: rgb("#aa1e2b"), font: fonts.macos,
+  text-size: 22pt, sizes: (xlarge: 36pt, caption: 16pt, chrome: 12pt))
+#show: deck.theme.with(lang: "en",
   config-info(title: [My talk]))
 ```
 
-The default body text is 20 pt. `text-size` scales the typography; `sizes`
+The default body text is 20 pt in `"DejaVu Sans"`. Pass `font` to `setup(...)` or
+use `fonts.linux`, `fonts.macos`, or `fonts.cjk_macos`; `deck.theme.with(font: ...)`
+can still override it per show rule. `text-size` scales the typography; `sizes`
 overrides individual tokens afterward. Available tokens are `xlarge`, `large`,
 `normal`, `caption`, and `chrome`. Values must be positive absolute lengths.
 Use `deck.sizes` for custom text and `deck.palette` for custom colors.
@@ -128,13 +134,15 @@ Python 3.11 or newer is needed only for the checks:
 
 ```sh
 python3 tests/check.py
-python3 tests/check.py --typst /path/to/another/typst --output /tmp/slides-check
+python3 tests/check.py --typst /path/to/another/typst --font-path /path/to/fonts --output /tmp/slides-check
 git diff --check
 ```
 
 The checks initialize a fresh project, compile every theme, verify the starter
-at three text sizes, and exercise invalid inputs, custom colors, local images,
-long titles, reveal timing, and optional diagrams. Generated PDFs go into
+at three text sizes, and exercise invalid inputs, custom colors, font configuration,
+local images, long titles, reveal timing, dialogue bubbles, and optional diagrams.
+When `DejaVu Sans` is absent from system fonts on macOS, `tests/check.py` searches
+local font directories or accepts `--font-path`. Generated PDFs go into
 `previews/`. CI runs the same checks on Typst 0.14.0 and 0.15.1.
 
 Core slides use Touying 0.7.4. Optional diagram helpers load CeTZ 0.5.2;

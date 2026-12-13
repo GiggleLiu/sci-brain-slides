@@ -45,8 +45,14 @@ headers preserve the author's capitalization; kicker labels use normal letter
 spacing.
 
 The default body font is DejaVu Sans. Install it locally or pass another installed
-family as the theme's `font` argument. Equations use New Computer Modern Math;
-code and table values use DejaVu Sans Mono. Typst bundles the last two.
+family through `setup(font: ...)` or the theme's `font` argument. `fonts` provides
+convenience presets `fonts.linux` for `"DejaVu Sans"`, `fonts.macos` for
+`"Avenir Next"`, and `fonts.cjk_macos` for `("Avenir Next", "Hiragino Sans GB")`.
+The starter and gallery also read `--input font=...` from the command line. Avoid
+listing uninstalled fallback families in a font array because Typst warns on every
+missing family name even when an earlier family is present. Equations use New
+Computer Modern Math; code and numeric table values use DejaVu Sans Mono. Typst
+bundles the last two.
 
 ## Per-deck sizes
 

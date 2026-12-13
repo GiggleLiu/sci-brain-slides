@@ -97,7 +97,7 @@
         dir: ttb, spacing: 3.5pt,
         box(width: size, height: size, radius: 50%, clip: true,
           stroke: 1pt + tint(pal.primary, 55%),
-          { set image(width: size, height: size, fit: "cover"); src }),
+          align(center + horizon, { set image(width: size, height: size, fit: "cover"); src })),
         text(size: sizes.caption, weight: "bold", fill: pal.ink)[#name],
         ..if sub != none { (text(size: sizes.chrome, fill: pal.text_soft)[#sub],) } else { () },
       ))
@@ -121,7 +121,7 @@
           stack(dir: ltr, spacing: -0.2 * size, ..imgs.map(im => box(
             width: size, height: size, radius: 50%, clip: true,
             stroke: 1.2pt + pal.paper,
-            { set image(width: size, height: size, fit: "cover"); im },
+            align(center + horizon, { set image(width: size, height: size, fit: "cover"); im }),
           ))),
           align(left, stack(dir: ttb, spacing: 1.5pt,
             text(size: sizes.caption, weight: "bold", fill: pal.ink)[#name],

@@ -53,12 +53,21 @@ All labels preserve the case you write. No component forces uppercase text.
 | Function | Arguments |
 |---|---|
 | `rail_pull` | `body` |
-| `callout` | `label, body, kind: "info", height: auto` |
+| `callout` | `label, body, kind: "info", color: none, compact: false, size: sizes.normal, height: auto` |
 | `codebox` | `body, size: sizes.normal` |
 | `quote_pull` | `body, source: none` |
 | `figbox` | `title, body, caption: none` |
 | `portrait` | `src, name, size: 64pt` |
+| `avatar` | `src, name, sub: none, size: 40pt` |
+| `avatar_chip` | `src, name, sub: none, size: 30pt` |
 | `clip_image` | `src, top: 0pt, bottom: 0pt, left: 0pt, right: 0pt, width: auto` |
+| `fit_height` | `target, body` |
+| `term` | `url, body` |
+| `rlink` | `url, body` |
+| `hl` | `body` |
+| `say` | `body, size: sizes.normal` |
+| `cite_note` | `body` |
+| `qr_card` | `qr, title, url: none, url-label: auto, logo: none, horizontal: false, qr-frame: true` |
 | `badge` | `label, fill: pal.primary, fg: auto` |
 | `tag` | `label` |
 | `time_badge` | `label` |
@@ -66,14 +75,13 @@ All labels preserve the case you write. No component forces uppercase text.
 
 `codebox` uses monochrome code text so its contrast follows every palette.
 
-`callout` kinds are `info`, `success`, `warning`, `danger`, and `accent`. An
-unrecognized kind uses the accent color. Pass the same `height` to sibling
-callouts when their bottom edges should align. Keep enough room for the text.
+`callout` kinds are `info`, `primary`, `secondary`, `success`, `warning`, `danger`, and `accent`. An unrecognized kind uses the accent color. Pass a `color` value to override `kind` with any custom hue, and pass `compact: true` to tighten internal list and paragraph spacing when stacking two or three cards in one column. Pass the same `height` to sibling callouts when their bottom edges should align. Keep enough room for the text.
 
-`portrait` and `clip_image` take content such as `image("figure.svg")`, evaluated
-in the caller's project. They reject path strings. A portrait sizes and crops an
-image to a square; its caption can use the full column width. Crop distances are
-Typst lengths. `clip_image` accepts figures drawn directly in Typst too.
+`portrait`, `avatar`, `avatar_chip`, `clip_image`, and `qr_card` take content such as `image("figure.svg")` or `qrcode("...")`, evaluated in the caller's project. They reject path strings. `portrait` crops an image to a 64 pt square block; `avatar` renders a compact circular contributor portrait with an optional `sub` role or affiliation line; `avatar_chip` renders an inline pill accepting either one image or a nonempty array of overlapping co-author images. `fit_height(target, body)` measures fixed-coordinate figures such as CeTZ canvases and scales them uniformly with layout reflow to fit `target`.
+
+`term(url, body)` marks clickable concept definitions with bold primary-tinted text and a dotted bottom rule. `rlink(url, body)` marks clickable papers, benchmarks, and external URLs with a secondary-tinted offset underline. `hl(body)` applies bold `pal.accent_deep` emphasis without triggering Touying strong-text show rules. `say(body)` places a full-width takeaway line at the bottom of a slide, and `cite_note(body)` places a quiet `▸` source line underneath.
+
+`qr_card` frames caller-supplied QR content with a white quiet-zone pad by default so codes remain scannable on dark slides. Pass `logo` to show a project mark beside the code and `horizontal: true` for a compact two-column strip.
 
 `badge` selects black or white text for its actual fill. Supply `fg` only when
 you need an explicit override.
@@ -94,9 +102,9 @@ you need an explicit override.
 
 `spec_list(..items)` takes records with `term`, `desc`, and optional `tag`.
 
-`data_table(..rows, highlight: ())` takes a header row followed by body rows.
+`data_table(..rows, highlight: (), highlight-col: none)` takes a header row followed by body rows.
 Every row must have the same number of cells. `highlight` contains zero-based
-body-row indices. The first column is left-aligned; value columns use centered
+body-row indices, and `highlight-col` accepts a zero-based column index to tint and bold a target column. The first column is left-aligned; value columns use centered
 monospace text. Both string and content headers preserve the case you write.
 
 ```typst
@@ -108,8 +116,21 @@ monospace text. Both string and content headers preserve the case you write.
 )
 ```
 
-Keep tables small enough to read at the default 20 pt. They do not reduce their
-font size to fit a slide.
+`compare_table(..rows, columns: auto, align: left + horizon, highlight: (), highlight-col: none, stripe: true, size: sizes.normal)` formats qualitative or mixed prose comparison tables in the active sans-serif font with custom column ratios, subtle alternating row fills, row highlights, and target-column highlighting:
+
+```typst
+#compare_table(
+  ([Regime], [Baseline], [Proposed check]),
+  ([Independent], [Falls as $1 / sqrt(N)$], [Block-averaged slope]),
+  ([Slow drift], [Plateaus early], [Two-window Allan check]),
+  columns: (1fr, 1.4fr, 1.3fr),
+  highlight-col: 2,
+)
+```
+
+`stacked_bar(title, ..segments, height: 14pt)` draws a pure-Typst proportional horizontal breakdown bar and swatch legend without loading CeTZ. Pass segments variadically or as one array of `(label: [...], pct: 60, color: ...)` records; omitted colors cycle through the active palette.
+
+Keep tables small enough to read at the default 20 pt. Pass an explicit `size` to `compare_table` only when a dense comparison slide requires slightly tighter cells.
 
 ## Theory and conclusions
 
@@ -178,3 +199,15 @@ Independent #pin(1)samples#pin(2) are required.
 `pin(id)` inserts a marker; `highlight(..ids)` marks a span;
 `note(id, body, dx: 35pt, dy: 35pt)` attaches a note. Pin identifiers must be
 unique within the diagram. Leave space for annotations; they float over content.
+
+```typst
+#let (chat, msg, chat_sys) = chat-gadgets(pal, sizes: deck.sizes)
+#chat(
+  compact: true,
+  chat_sys[Stage 1 · Prompt 2],
+  msg(image("author.jpg"), name: [Researcher], me: true)[State the problem, not the method.],
+  msg([AI], name: [Agent])[Locked held-out benchmark.],
+)
+```
+
+`chat-gadgets(pal, sizes: sizes)` loads pure-Typst dialogue builders with no external package dependencies. `msg(avatar, body, name: none, me: false)` accepts either Typst content such as `image(...)` or initials, or a character function accepting a named `size:` argument such as `@preview/pixel-family` characters. `chat_sys(body)` adds a centered divider pill without shadowing Typst's built-in `sys` module. `chat(..items, width: 100%, compact: false, size: auto, avatar-size: auto, reserve: 10%)` renders palette-tinted left and right speech bubbles across both light and dark themes.
