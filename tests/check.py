@@ -153,7 +153,7 @@ def main():
         regression_pdf = output / "regression.pdf"
         run("compile", regression, regression_pdf)
         count = pdf_pages(regression_pdf)
-        assert count == 10, f"regression: expected 10 pages, got {count}"
+        assert count == 11, f"regression: expected 11 pages, got {count}"
         observed = json.loads(run("query", regression, "metadata", "--field", "value"))
         values = [value for value in observed if isinstance(value, str)]
         assert values == ["Override date", "2 min", "2 min", "5 min", "2030-01-02"], values
@@ -185,6 +185,14 @@ def main():
             ('#let (data_table,) = gadgets(palettes.academic)\n#data_table()', "data_table requires"),
             ('#let (data_table,) = gadgets(palettes.academic)\n#data_table(("A", "B"), ("one",))', "same number of cells"),
             ('#let (pacing,) = gadgets(palettes.academic)\n#pacing(-1)', "pacing minutes must be"),
+            ('#let (callout,) = gadgets(palettes.academic)\n#callout([T], [B], color: "red")', "callout color must be"),
+            ('#let (callout,) = gadgets(palettes.academic)\n#callout([T], [B], size: 1em)', "callout size must be"),
+            ('#let (data_table,) = gadgets(palettes.academic)\n#data_table(("A", "B"), ("1", "2"), highlight-col: 2)', "data_table highlight-col must be"),
+            ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table()', "compare_table requires"),
+            ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table(("A", "B"), ("1",))', "compare_table rows must have"),
+            ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table(("A", "B"), ("1", "2"), columns: (1fr,))', "compare_table columns must match"),
+            ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table(("A", "B"), ("1", "2"), highlight-col: -1)', "compare_table highlight-col must be"),
+            ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table(("A", "B"), ("1", "2"), size: 1em)', "compare_table size must be"),
         ):
             test.write_text(preamble + code)
             run("compile", test, tmp / "error.pdf", error=message)

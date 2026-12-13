@@ -20,13 +20,11 @@
 #import "scale.typ": sizes as default-sizes
 #import "@preview/touying:0.7.4": utils
 #import "palettes/brand.typ": on-color
+#import "gadgets_prose.typ": _tint, _ink_tint, _valid_len, make as make-prose
 
 // Running pacing counter, shared across all gadget dicts in this document.
 #let _clock = state("sci-brain-slides-clock", (slide: none, minutes: 0))
-
-// Soft fill: mix `k` of colour `c` into the palette's paper. Works on light
-// and dark grounds alike (a lighten() would not).
-#let _tint(pal, c, k) = color.mix((c, k), (pal.paper, 100% - k))
+#let _color_type = color
 
 // Theory-box factory shared by theorem / definition / lemma / example / proof_box.
 #let _thm(label, border, pal, sizes) = (title: none, body) => block(
@@ -40,11 +38,14 @@
 
 #let make(pal, sizes: default-sizes) = {
   let tint = _tint.with(pal)
+  let ink-tint = _ink_tint.with(pal)
   let mono = "DejaVu Sans Mono"
   let on-primary = pal.at("on_primary", default: rgb("#ffffff"))
 
   let kind-color = (
     info: pal.accent,
+    primary: pal.primary,
+    secondary: pal.secondary,
     success: pal.success,
     warning: pal.warning,
     danger: pal.warning.darken(18%),
@@ -58,16 +59,27 @@
       stroke: (left: 3pt + pal.accent),
     )[#text(sizes.large, style: "italic", fill: pal.ink)[#body]],
 
-    "callout": (label, body, kind: "info", height: auto) => {
-      let c = kind-color.at(kind, default: pal.accent)
+    "callout": (label, body, kind: "info", color: none, compact: false, size: sizes.normal, height: auto) => {
+      assert(color == none or type(color) == _color_type, message: "callout color must be a color or none")
+      assert(_valid_len(size), message: "callout size must be a positive absolute length")
+      let c = if color != none { color } else { kind-color.at(kind, default: pal.accent) }
       // Pass `height` when sibling callouts in a grid must bottom-align .
       // a bare box(height:) around the callout can't stretch its fill.
-      block(width: 100%, height: height, radius: 3pt, inset: 10pt,
-        stroke: (left: 3pt + c), fill: tint(c, 12%))[
+      block(width: 100%, height: height, radius: 4pt,
+        inset: if compact { (x: 10pt, y: 7.5pt) } else { 10pt },
+        stroke: (left: 3pt + c, rest: 0.5pt + tint(c, 30%)),
+        fill: tint(c, 11%))[
         // Label pulls toward ink so pale accents stay legible at small sizes.
-        #text(sizes.normal, weight: "bold", fill: color.mix((c, 65%), (pal.ink, 35%)))[#label]
+        #text(size, weight: "bold", fill: ink-tint(c, 55%))[#label]
         #v(2pt)
-        #text(sizes.normal, fill: pal.text)[#body]
+        #if compact {
+          set text(size: size, fill: pal.text)
+          set par(leading: 0.48em, spacing: 0.5em)
+          set list(spacing: 0.45em)
+          body
+        } else {
+          text(size, fill: pal.text)[#body]
+        }
       ]
     },
 
@@ -186,20 +198,23 @@
     // data_table: positional rows; the FIRST row is the header. The first
     // column is the row label (sans, left); value columns are mono, centred.
     //   #data_table(("Metric","Before","After"), ("Lat","340","52"), highlight: (0,))
-    "data_table": (..rows, highlight: ()) => {
+    "data_table": (..rows, highlight: (), highlight-col: none) => {
       let all = rows.pos()
       assert(all.len() > 0 and all.first().len() > 0, message: "data_table requires a nonempty header row")
       let head = all.first()
       let body = all.slice(1)
       let ncols = head.len()
       assert(all.all(row => row.len() == ncols), message: "data_table rows must have the same number of cells")
+      assert(highlight-col == none or (type(highlight-col) == int and highlight-col >= 0 and highlight-col < ncols),
+        message: "data_table highlight-col must be a valid zero-based column index")
       let hcell = (h) => text(sizes.normal, weight: "bold", fill: pal.text_soft,
         h)
       let cell = (j, it, emph) => {
+        let col-emph = highlight-col != none and j == highlight-col
         let body = text(
           size: sizes.normal,
-          weight: if emph { "bold" } else { "regular" },
-          fill: if emph { pal.accent_deep } else { pal.text },
+          weight: if emph or col-emph { "bold" } else { "regular" },
+          fill: if emph { pal.accent_deep } else if col-emph { ink-tint(pal.primary, 65%) } else { pal.text },
         )[#it]
         if j == 0 { body } else { text(font: mono, body) }
       }
@@ -207,6 +222,7 @@
         columns: (auto,) + (1fr,) * calc.max(ncols - 1, 0),
         align: (left + horizon,) + (center + horizon,) * calc.max(ncols - 1, 0),
         stroke: (x: none, y: 0.5pt + pal.hairline),
+        fill: (x, y) => if y > 0 and highlight-col != none and x == highlight-col { tint(pal.primary, 10%) } else { none },
         inset: (x: 8pt, y: 7pt),
         table.header(..head.map(hcell)),
         ..body.enumerate().map(((i, r)) => {
@@ -295,5 +311,5 @@
       })
       dots.join()
     },
-  )
+  ) + make-prose(pal, sizes: sizes)
 }
