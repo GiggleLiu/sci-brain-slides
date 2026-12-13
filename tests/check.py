@@ -153,7 +153,7 @@ def main():
         regression_pdf = output / "regression.pdf"
         run("compile", regression, regression_pdf)
         count = pdf_pages(regression_pdf)
-        assert count == 11, f"regression: expected 11 pages, got {count}"
+        assert count == 13, f"regression: expected 13 pages, got {count}"
         observed = json.loads(run("query", regression, "metadata", "--field", "value"))
         values = [value for value in observed if isinstance(value, str)]
         assert values == ["Override date", "2 min", "2 min", "5 min", "2030-01-02"], values
@@ -193,6 +193,21 @@ def main():
             ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table(("A", "B"), ("1", "2"), columns: (1fr,))', "compare_table columns must match"),
             ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table(("A", "B"), ("1", "2"), highlight-col: -1)', "compare_table highlight-col must be"),
             ('#let (compare_table,) = gadgets(palettes.academic)\n#compare_table(("A", "B"), ("1", "2"), size: 1em)', "compare_table size must be"),
+            ('#let (avatar,) = gadgets(palettes.academic)\n#avatar("user-figure.svg", [N])', "avatar expects content"),
+            ('#let (avatar,) = gadgets(palettes.academic)\n#avatar([], [N], size: 1em)', "avatar size must be"),
+            ('#let (avatar_chip,) = gadgets(palettes.academic)\n#avatar_chip("user-figure.svg", [N])', "avatar_chip expects content"),
+            ('#let (avatar_chip,) = gadgets(palettes.academic)\n#avatar_chip((), [N])', "avatar_chip expects content"),
+            ('#let (avatar_chip,) = gadgets(palettes.academic)\n#avatar_chip(("bad",), [N])', "avatar_chip expects content"),
+            ('#let (term,) = gadgets(palettes.academic)\n#term("", [X])', "term url must be"),
+            ('#let (rlink,) = gadgets(palettes.academic)\n#rlink("", [X])', "rlink url must be"),
+            ('#let (say,) = gadgets(palettes.academic)\n#say([X], size: 1em)', "say size must be"),
+            ('#let (stacked_bar,) = gadgets(palettes.academic)\n#stacked_bar([T])', "stacked_bar requires"),
+            ('#let (stacked_bar,) = gadgets(palettes.academic)\n#stacked_bar([T], (label: [A], pct: 0))', "stacked_bar segment pct must be"),
+            ('#let (stacked_bar,) = gadgets(palettes.academic)\n#stacked_bar([T], (label: [A], pct: 50), height: 1em)', "stacked_bar height must be"),
+            ('#let (fit_height,) = gadgets(palettes.academic)\n#fit_height(2em, [X])', "fit_height target must be"),
+            ('#let (qr_card,) = gadgets(palettes.academic)\n#qr_card("qr.svg", [T])', "qr_card expects content"),
+            ('#let (qr_card,) = gadgets(palettes.academic)\n#qr_card([], [T], logo: "logo.svg")', "qr_card logo must be"),
+            ('#let (qr_card,) = gadgets(palettes.academic)\n#qr_card([], [T], url: "")', "qr_card url must be"),
         ):
             test.write_text(preamble + code)
             run("compile", test, tmp / "error.pdf", error=message)

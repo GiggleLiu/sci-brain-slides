@@ -2,7 +2,8 @@
 
 #let deck = setup(theme: "brand", primary: rgb("#fff0a0"))
 #let pal = deck.palette
-#let (toc, portrait, clip_image, badge, callout, theorem, pacing, data_table, compare_table) = deck.gadgets
+#let (toc, portrait, clip_image, badge, callout, theorem, pacing, data_table, compare_table,
+      avatar, avatar_chip, term, rlink, hl, say, cite_note, stacked_bar, fit_height, qr_card) = deck.gadgets
 #let (hero, punch) = deck.layouts
 #assert(pal.on_primary == black)
 #assert(brand-palette(rgb("#101010")).on_primary == white)
@@ -80,4 +81,43 @@ The cumulative time is five minutes.
   highlight-col: 2,
   highlight: (1,),
   size: 15pt,
+)
+
+== Avatars, semantic links, and takeaways
+#let dg = setup(theme: "dark").gadgets
+#grid(columns: (auto, auto, auto), gutter: 12pt, align: horizon,
+  avatar(image("user-figure.svg"), [H. Shinaoka], sub: [tenferro-rs], size: 32pt),
+  avatar_chip(image("user-figure.svg"), [Lei Wang], sub: [IOP-CAS], size: 26pt),
+  avatar_chip((image("user-figure.svg"), image("user-figure.svg")), [X. Wang & X. Gao], size: 26pt),
+)
+#v(10pt)
+Check #term("https://example.org/concept", [Mechanism design]) in #rlink("https://arxiv.org/abs/2507.09089", [Becker et al.])
+#v(6pt)
+#block(fill: palettes.dark.paper, inset: 8pt, radius: 4pt)[
+  #(dg.term)("https://example.org/dark", [Dark concept]) · #(dg.rlink)("https://example.org/ref", [Dark ref])
+]
+#say(size: 16pt)[One takeaway with #hl[accent bold] text.]
+#cite_note[Source: NIST ASD.]
+
+== Stacked bars, height fitting, and QR cards
+#grid(columns: (1.1fr, 1fr), gutter: 14pt,
+  [
+    #stacked_bar([Five-way cycle (sum 101)],
+      (label: [A], pct: 36), (label: [B], pct: 48), (label: [C], pct: 10), (label: [D], pct: 4), (label: [E], pct: 3),
+      height: 12pt)
+    #stacked_bar([Array form], ((label: [Pass], pct: 80, color: pal.success), (label: [Fail], pct: 20, color: pal.warning)), height: 12pt)
+    #fit_height(38pt, rect(width: 110pt, height: 80pt, fill: pal.primary))
+  ],
+  [
+    #qr_card(rect(width: 34pt, height: 34pt, fill: black), [Live WASM],
+      url: "https://example.org/demo/", logo: image("user-figure.svg", width: 30pt))
+    #v(4pt)
+    #block(fill: palettes.dark.paper, inset: 4pt, radius: 4pt,
+      (dg.qr_card)(rect(width: 24pt, height: 24pt, fill: black), [HTTP + label],
+        url: "http://example.org", horizontal: true))
+    #v(4pt)
+    #qr_card(rect(width: 22pt, height: 22pt, fill: black), [Custom label],
+      url: "https://example.org", url-label: [docs], horizontal: true, qr-frame: false)
+    #assert(type(qr_card(rect(width: 10pt, height: 10pt), [No URL], url: none)) == content)
+  ],
 )
