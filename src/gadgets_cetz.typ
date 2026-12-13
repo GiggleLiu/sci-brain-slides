@@ -10,7 +10,7 @@
 // `mark: (end: "straight")` for an arrow.
 //
 //   #import "@preview/cetz:0.5.2": canvas
-//   #import "@preview/sci-brain-slides:0.1.0": cetz-gadgets as make
+//   #import "@preview/sci-brain-slides:0.2.0": cetz-gadgets as make
 //   #let D = make(palette)
 //   #canvas(length: 1cm, {
 //     import "@preview/cetz:0.5.2": draw

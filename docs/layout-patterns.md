@@ -3,7 +3,7 @@
 Import the package and bind a theme once:
 
 ```typst
-#import "@preview/sci-brain-slides:0.1.0": *
+#import "@preview/sci-brain-slides:0.2.0": *
 #let deck = setup(theme: "academic")
 #let pal = deck.palette
 #let sizes = deck.sizes

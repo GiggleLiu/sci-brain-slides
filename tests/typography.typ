@@ -1,4 +1,4 @@
-#import "@preview/sci-brain-slides:0.1.0": *
+#import "@preview/sci-brain-slides:0.2.0": *
 
 #let deck = setup(font: "DejaVu Sans Mono", text-size: 24pt,
   sizes: (xlarge: 36pt, large: 28pt, caption: 18pt, chrome: 12pt))

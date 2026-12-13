@@ -4,7 +4,7 @@
 // content (often gadgets from G) and arranges it within a touying slide body.
 // A `== Heading` is still what creates the slide; these lay out its body.
 //
-//   #import "@preview/sci-brain-slides:0.1.0": layouts
+//   #import "@preview/sci-brain-slides:0.2.0": layouts
 //   #let (spread,) = layouts(palette)
 //   == Some slide
 //   #spread([figure], [commentary])

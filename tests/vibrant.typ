@@ -1,4 +1,4 @@
-#import "@preview/sci-brain-slides:0.1.0": *
+#import "@preview/sci-brain-slides:0.2.0": *
 
 #let deck = setup(theme: "vibrant", text-size: 24pt,
   sizes: (large: 28pt, chrome: 12pt))

@@ -18,7 +18,7 @@ The theme accepts Touying `config-page` overrides. Layouts follow their availabl
 width, but the default gallery is designed for 16:9. Recheck the PDF after
 changing the aspect ratio or margins.
 
-The unreleased `vibrant` theme restores the original Metropolis frame. At
+The `vibrant` theme uses the original Metropolis frame. At
 20 pt body size, margins are 60 pt top, 30 pt bottom, and 40 pt on each side;
 these margins scale with body size. White headings sit on a full-width teal
 bar. Content is vertically centered. The footer shows current/total slide
@@ -26,7 +26,7 @@ numbers and a progress bar, which can be disabled with `footer-progress: false`.
 The cover has a teal divider, sections have a progress rule, and focus slides
 use centered white text on a muted teal background. Cover, heading, body, and
 footer text use the package's size tokens; section headings use Metropolis's
-1.5 em size. Registered v0.1.0 predates this restoration.
+1.5 em size. Version 0.2.0 restores this frame; v0.1.0 used the shared thin-rule header.
 
 ## Typography
 

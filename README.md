@@ -18,7 +18,7 @@ On Debian or Ubuntu, install `fonts-dejavu-core`; on macOS, run
 `--input font="Avenir Next"`. Math and monospace fonts are bundled with Typst.
 
 ```sh
-typst init @preview/sci-brain-slides:0.1.0 my-talk
+typst init @preview/sci-brain-slides:0.2.0 my-talk
 cd my-talk
 typst compile main.typ
 ```
@@ -29,7 +29,7 @@ To try a theme or larger text, compile with
 ## Write a talk
 
 ```typst
-#import "@preview/sci-brain-slides:0.1.0": *
+#import "@preview/sci-brain-slides:0.2.0": *
 
 #let deck = setup(theme: "academic", text-size: 22pt)
 #let (twocol,) = deck.layouts
@@ -99,8 +99,8 @@ so paths resolve in your talk's directory.
 `vibrant` uses the original Metropolis appearance: white headings on full-width
 teal bars, vertically centered content, and a slide-count/progress footer.
 Its cover uses a teal divider; section slides use a progress rule. The other
-themes retain the shared thin-rule header. This restoration is unreleased;
-the registered v0.1.0 package still uses the thin-rule header for `vibrant`.
+themes retain the shared thin-rule header. Version 0.2.0 restores this
+Metropolis frame; v0.1.0 used the thin-rule header for `vibrant`.
 
 ```typst
 #let deck = setup(theme: "brand", primary: rgb("#aa1e2b"), font: fonts.macos,

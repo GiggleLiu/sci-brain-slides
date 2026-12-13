@@ -1,4 +1,4 @@
-#import "@preview/sci-brain-slides:0.1.0": *
+#import "@preview/sci-brain-slides:0.2.0": *
 
 #let deck = setup(
   theme: sys.inputs.at("theme", default: "academic"),
@@ -20,7 +20,7 @@
   footer-progress: true,
   config-info(title: [A place for every idea],
     subtitle: [The sci-brain-slides component gallery],
-    author: [Version 0.1.0], institution: [Scientific talks / Lectures / Briefings], date: none),
+    author: [Version 0.2.0], institution: [Scientific talks / Lectures / Briefings], date: none),
 )
 #title-slide()
 

@@ -4,7 +4,7 @@
 // highlights and pointing notes that float to the right place on the slide.
 // Highlight and arrow colours come from the palette (pinit's defaults are red).
 //
-//   #import "@preview/sci-brain-slides:0.1.0": pin-gadgets as make
+//   #import "@preview/sci-brain-slides:0.2.0": pin-gadgets as make
 //   #let P = make(palette)
 //   A simple #P.pin(1)highlighted phrase#P.pin(2).
 //   #P.highlight(1, 2)

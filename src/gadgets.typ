@@ -4,7 +4,7 @@
 // palette-aware: call `make(palette)` once and get back a dict `G` of functions
 // that already know the active theme's colours.
 //
-//   #import "@preview/sci-brain-slides:0.1.0": gadgets
+//   #import "@preview/sci-brain-slides:0.2.0": gadgets
 //   #let (rail_pull,) = gadgets(palette)
 //   #rail_pull[The key insight in one sentence.]
 //

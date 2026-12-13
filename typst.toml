@@ -1,6 +1,6 @@
 [package]
 name = "sci-brain-slides"
-version = "0.1.0"
+version = "0.2.0"
 entrypoint = "lib.typ"
 authors = ["GiggleLiu <@GiggleLiu>", "sci-brain contributors"]
 license = "MIT"

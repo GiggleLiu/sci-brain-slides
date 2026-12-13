@@ -1,4 +1,4 @@
-#import "@preview/sci-brain-slides:0.1.0": *
+#import "@preview/sci-brain-slides:0.2.0": *
 
 // Choose a theme and text size before composing the talk.
 #let deck = setup(

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Restore the original Metropolis frame for `vibrant`: teal title bars,
   vertically centered content, progress footer, and matching cover, section,

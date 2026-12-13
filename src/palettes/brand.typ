@@ -1,7 +1,7 @@
 // Brand palette . a generator. Derives a coherent palette from one primary color
 // so a lab or product can drop in its house color and get a matching deck.
 //
-//   #import "@preview/sci-brain-slides:0.1.0": brand-palette as build
+//   #import "@preview/sci-brain-slides:0.2.0": brand-palette as build
 //   #let palette = build(rgb("#aa1e2b"))   // your house color
 //
 // Derivation rules (kept simple and predictable, using only color.mix):
