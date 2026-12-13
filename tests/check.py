@@ -153,7 +153,7 @@ def main():
         regression_pdf = output / "regression.pdf"
         run("compile", regression, regression_pdf)
         count = pdf_pages(regression_pdf)
-        assert count == 13, f"regression: expected 13 pages, got {count}"
+        assert count == 14, f"regression: expected 14 pages, got {count}"
         observed = json.loads(run("query", regression, "metadata", "--field", "value"))
         values = [value for value in observed if isinstance(value, str)]
         assert values == ["Override date", "2 min", "2 min", "5 min", "2030-01-02"], values
@@ -208,6 +208,11 @@ def main():
             ('#let (qr_card,) = gadgets(palettes.academic)\n#qr_card("qr.svg", [T])', "qr_card expects content"),
             ('#let (qr_card,) = gadgets(palettes.academic)\n#qr_card([], [T], logo: "logo.svg")', "qr_card logo must be"),
             ('#let (qr_card,) = gadgets(palettes.academic)\n#qr_card([], [T], url: "")', "qr_card url must be"),
+            ('#let (chat,) = chat-gadgets(palettes.academic)\n#chat()', "chat requires at least one message"),
+            ('#let (chat,) = chat-gadgets(palettes.academic)\n#chat("bad")', "chat items must be"),
+            ('#let (msg,) = chat-gadgets(palettes.academic)\n#msg("avatar.png", [Hi])', "msg avatar expects content"),
+            ('#let (chat, msg) = chat-gadgets(palettes.academic)\n#chat(msg([A], [Hi]), size: 1em)', "chat size must be"),
+            ('#let (chat, msg) = chat-gadgets(palettes.academic)\n#chat(msg([A], [Hi]), avatar-size: 1em)', "chat avatar-size must be"),
         ):
             test.write_text(preamble + code)
             run("compile", test, tmp / "error.pdf", error=message)

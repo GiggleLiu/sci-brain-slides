@@ -27,3 +27,7 @@
   import "src/gadgets_pin.typ": make
   make(pal, sizes: sizes)
 }
+#let chat-gadgets(pal, sizes: sizes) = {
+  import "src/gadgets_chat.typ": make
+  make(pal, sizes: sizes)
+}

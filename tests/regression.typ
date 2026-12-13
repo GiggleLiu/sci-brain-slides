@@ -121,3 +121,17 @@ Check #term("https://example.org/concept", [Mechanism design]) in #rlink("https:
     #assert(type(qr_card(rect(width: 10pt, height: 10pt), [No URL], url: none)) == content)
   ],
 )
+
+== Dialogue bubbles via chat-gadgets
+#let (chat, msg, chat_sys) = chat-gadgets(pal, sizes: deck.sizes)
+#let dchat = chat-gadgets(setup(theme: "dark").palette, sizes: deck.sizes)
+#assert(type(sys.inputs) == dictionary)
+#grid(columns: (1fr, 1fr), gutter: 14pt,
+  chat(
+    chat_sys[Stage 1],
+    msg(image("user-figure.svg"), name: [You], me: true)[Prompt text],
+    msg((size: 20pt) => rect(width: size, height: size, fill: pal.primary), name: [Agent])[Reply text],
+  ),
+  block(fill: palettes.dark.paper, inset: 8pt, radius: 5pt,
+    (dchat.chat)(compact: true, (dchat.chat_sys)[Audit], (dchat.msg)([AI], [Verified]))),
+)
